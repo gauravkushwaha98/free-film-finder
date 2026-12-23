@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeMoviez | Watch Free Movies</title>
+    <style>
+        :root {
+            --primary: #e50914;
+            --dark: #141414;
+            --light: #ffffff;
+        }
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+        }
+        header {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            color: var(--primary);
+            font-size: 2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+        .search-box {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            width: 300px;
+        }
+        .movie-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px 5%;
+        }
+        .movie-card {
+            background: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .movie-card:hover {
+            transform: scale(1.05);
+        }
+        .movie-card img {
+            width: 100%;
+            display: block;
+        }
+        .movie-info {
+            padding: 10px;
+            text-align: center;
+        }
+        .movie-info h3 {
+            margin: 0;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">FreeMoviez</a>
+        <input type="text" id="search" class="search-box" placeholder="Search movies...">
+    </header>
+
+    <div class="movie-container" id="movies">
+        <!-- Movies will appear here -->
+    </div>
+
+    <script>
+        const API_KEY = 'YOUR_TMDB_API_KEY_HERE'; // Yahan apni API Key dalo
+        const API_URL = `https://api.themoviedb.org/3/discover/movie?sort_by=popularity.desc&api_key=${API_KEY}`;
+        const IMG_PATH = 'https://image.tmdb.org/t/p/w1280';
+        const SEARCH_API = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=`;
+
+        const main = document.getElementById('movies');
+        const search = document.getElementById('search');
+
+        // Initial Movies load karna
+        async function getMovies(url) {
+            const res = await fetch(url);
+            const data = await res.json();
+            showMovies(data.results);
+        }
+
+        function showMovies(movies) {
+            main.innerHTML = '';
+            movies.forEach((movie) => {
+                const { title, poster_path, vote_average } = movie;
+                const movieEl = document.createElement('div');
+                movieEl.classList.add('movie-card');
+                movieEl.innerHTML = `
+                    <img src="${IMG_PATH + poster_path}" alt="${title}">
+                    <div class="movie-info">
+                        <h3>${title}</h3>
+                    </div>
+                `;
+                movieEl.onclick = () => {
+                    // Yeh link movie ko Google ya official sources par search karega
+                    window.open(`https://www.google.com/search?q=watch+${title}+free+legal`, '_blank');
+                };
+                main.appendChild(movieEl);
+            });
+        }
+
+        getMovies(API_URL);
+
+        search.addEventListener('keyup', (e) => {
+            const query = e.target.value;
+            if(query) {
+                getMovies(SEARCH_API + query);
+            } else {
+                getMovies(API_URL);
+            }
+        });
+    </script>
+</body>
+</html>
